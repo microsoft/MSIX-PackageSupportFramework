@@ -438,55 +438,43 @@ private:
 
 	bool CheckIfPowershellIsInstalled()
 	{
-		wil::unique_hkey registryHandle;
-		LSTATUS createResult = RegCreateKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\PowerShell\\1", 0, nullptr, REG_OPTION_NON_VOLATILE, KEY_READ, nullptr, &registryHandle, nullptr);
-
-		// If key 1 exists, check if Install value exists - if not, treat it as if key doesn't exist
-		if (createResult == ERROR_SUCCESS)
+		// Scripts are started as "Powershell.exe", which resolves to Windows PowerShell in System32,
+		// so check for that file first. The legacy registry values are not reliable: removing
+		// PowerShell 2.0 deletes HKLM\SOFTWARE\Microsoft\PowerShell\1\Install but leaves the key
+		// in place (GitHub issues #260 and #262).
+		if (IsPowershellExecutablePresent())
 		{
-			DWORD valueFromRegistry = 0;
-			DWORD bufferSize = sizeof(DWORD);
-			DWORD type = REG_DWORD;
-			LSTATUS queryResult = RegQueryValueExW(registryHandle.get(), L"Install", nullptr, &type, reinterpret_cast<BYTE*>(&valueFromRegistry), &bufferSize);
-			if (queryResult == ERROR_FILE_NOT_FOUND)
-			{
-				// Install value missing, set an error to trigger fallback to key 3
-				createResult = ERROR_PATH_NOT_FOUND;
-				registryHandle.reset();
-			}
+			return true;
 		}
 
-		if (createResult == ERROR_FILE_NOT_FOUND)
-		{
-			// If the key cannot be found, powershell is not installed
-			return false;
-		}
-		else if (createResult != ERROR_SUCCESS)
-		{
-			// Certain systems lack the 1 key but have the 3 key (both point to same path)
-			createResult = RegCreateKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\PowerShell\\3", 0, nullptr, REG_OPTION_NON_VOLATILE, KEY_READ, nullptr, &registryHandle, nullptr);
-			if (createResult == ERROR_FILE_NOT_FOUND)
-			{
-				return false;
-			}
-			else if (createResult != ERROR_SUCCESS)
-			{
-				THROW_HR_MSG(HRESULT_FROM_WIN32(createResult), "Error with getting the key to see if PowerShell is installed.");
-			}
-		}
+		// Fall back to the registry. PowerShell\3 is written by Windows PowerShell 3.0 and later,
+		// PowerShell\1 by older versions. Only read the values (never create keys), and treat a
+		// missing key or value as "not installed" rather than as an error.
+		return IsPowershellRegistered(L"SOFTWARE\\Microsoft\\PowerShell\\3") || IsPowershellRegistered(L"SOFTWARE\\Microsoft\\PowerShell\\1");
+	}
 
-		DWORD valueFromRegistry = 0;
-		DWORD bufferSize = sizeof(DWORD);
-		DWORD type = REG_DWORD;
-		THROW_IF_WIN32_ERROR_MSG(RegQueryValueExW(registryHandle.get(), L"Install", nullptr, &type, reinterpret_cast<BYTE*>(&valueFromRegistry), &bufferSize),
-			"Error with querying the key to see if PowerShell is installed.");
-
-		if (valueFromRegistry != 1)
+	static bool IsPowershellExecutablePresent()
+	{
+		wchar_t systemDirectory[MAX_PATH]{};
+		const UINT length = GetSystemDirectoryW(systemDirectory, ARRAYSIZE(systemDirectory));
+		if (length == 0 || length >= ARRAYSIZE(systemDirectory))
 		{
 			return false;
 		}
 
-		return true;
+		// For a 32-bit launcher on 64-bit Windows, WOW64 file system redirection maps this to SysWOW64,
+		// which has its own copy of powershell.exe.
+		const std::filesystem::path powershellPath = std::filesystem::path(systemDirectory) / L"WindowsPowerShell" / L"v1.0" / L"powershell.exe";
+		const DWORD attributes = GetFileAttributesW(powershellPath.c_str());
+		return (attributes != INVALID_FILE_ATTRIBUTES) && ((attributes & FILE_ATTRIBUTE_DIRECTORY) == 0);
+	}
+
+	static bool IsPowershellRegistered(const wchar_t* subKey)
+	{
+		DWORD install = 0;
+		DWORD size = sizeof(install);
+		const LSTATUS result = RegGetValueW(HKEY_LOCAL_MACHINE, subKey, L"Install", RRF_RT_REG_DWORD, nullptr, &install, &size);
+		return (result == ERROR_SUCCESS) && (install == 1);
 	}
 
 };
