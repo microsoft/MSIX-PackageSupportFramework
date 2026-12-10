@@ -79,6 +79,14 @@
                     <!-- Windows file names are case-insensitive, so match the dll name in lower case. -->
                     <xsl:variable name="dllName" select="translate(dll, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')" />
                     "dll": "<xsl:value-of select="dll"/>"
+                    <!-- Each fixup's config is converted by its own block below. Stop on config for any other fixup
+                         rather than leaving it out of config.json without a warning. -->
+                    <xsl:if test="(config/* or normalize-space(config) != '')
+                                  and not(contains($dllName, 'waitfordebuggerfixup') or contains($dllName, 'tracefixup')
+                                          or contains($dllName, 'fileredirection') or contains($dllName, 'reglegacyfixups')
+                                          or contains($dllName, 'dynamiclibraryfixup') or contains($dllName, 'envvarfixup'))">
+                        <xsl:message terminate="yes"><xsl:value-of select="dll"/>: Format.xsl doesn't know this fixup, so it can't convert its config. Write config.json by hand, or add a block for the fixup to Format.xsl.</xsl:message>
+                    </xsl:if>
                     <xsl:if test="contains($dllName, 'waitfordebuggerfixup') and normalize-space(config/enabled) != ''">
                         , "config" :
                         {
