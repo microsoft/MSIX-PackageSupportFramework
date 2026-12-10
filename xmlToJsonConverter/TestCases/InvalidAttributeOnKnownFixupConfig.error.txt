@@ -1,1 +1,1 @@
-WaitForDebuggerFixup.dll: Format.xsl doesn't convert attributes, so enabled="true" on <config> would be left out of config.json.
+WaitForDebuggerFixup.dll: Format.xsl doesn't convert the attribute enabled="true" on <config>, so it would be left out of config.json.

@@ -1,0 +1,29 @@
+{
+    "applications": [
+        { "id": "App", "executable": "App.exe" }
+    ],
+    "processes": [
+        {
+            "executable": ".*",
+            "fixups": [
+                {
+                    "dll": "TraceFixup.dll",
+                    "config": { "waitForDebugger": true }
+                },
+                {
+                    "dll": "TraceFixup64.dll",
+                    "config": {
+                        "traceMethod": "outputDebugString",
+                        "traceLevels": { "filesystem": "allFailures", "default": "always" },
+                        "breakOn": { "default": "unexpectedFailures" },
+                        "ignoreDllLoad": false
+                    }
+                },
+                {
+                    "dll": "TraceFixup32.dll",
+                    "config": { "breakOn": { "registry": "allFailures" } }
+                }
+            ]
+        }
+    ]
+}

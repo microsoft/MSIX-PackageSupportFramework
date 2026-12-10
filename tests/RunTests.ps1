@@ -103,9 +103,15 @@ if ($TestConfigFromXML)
         
             foreach ($configurationFile in (get-childitem -file "Config*.json"))
             {
-                Copy-Item $configurationFile -destination ("$configurationFile"+"_bak")
-            
                 $configFileName = $configurationFile.baseName
+                if (-not (Test-Path "$configFileName.xml"))
+                {
+                    # Not every scenario has an xml version of its config; keep its json as it is.
+                    continue
+                }
+
+                Copy-Item $configurationFile -destination ("$configurationFile"+"_bak")
+
                 $conversion = start-process -FilePath ..\..\..\xmlToJsonConverter\msxsl.exe -ArgumentList "$configFileName.xml ..\..\..\xmlToJsonConverter\Format.xsl -o $configurationFile" -NoNewWindow -Wait -PassThru
                 if ($conversion.ExitCode -ne 0)
                 {

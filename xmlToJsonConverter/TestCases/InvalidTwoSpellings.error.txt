@@ -1,0 +1,1 @@
+FileRedirectionFixup.dll: a <pathConfig> has the same setting under two spellings
