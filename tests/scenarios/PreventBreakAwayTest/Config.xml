@@ -2,12 +2,14 @@
 <configuration>
 	<applications>
 		<application>
-			<id>Fixed32</id>
-			<executable>PreventBreakAwayTest.exe</executable>
-		</application>
-		<application>
 			<id>Fixed64</id>
 			<executable>PreventBreakAwayTest.exe</executable>
+			<inPackageContext>true</inPackageContext>
+		</application>
+		<application>
+			<id>Fixed32</id>
+			<executable>PreventBreakAwayTest.exe</executable>
+			<inPackageContext>true</inPackageContext>
 		</application>
 	</applications>
 </configuration>

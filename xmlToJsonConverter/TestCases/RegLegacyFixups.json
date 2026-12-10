@@ -1,0 +1,63 @@
+{
+    "applications": [
+        { "id": "App", "executable": "App.exe" }
+    ],
+    "processes": [
+        {
+            "executable": ".*",
+            "fixups": [
+                {
+                    "dll": "RegLegacyFixups.dll",
+                    "config": [
+                        {
+                            "remediation": [
+                                {
+                                    "type": "ModifyKeyAccess",
+                                    "hive": "HKCU",
+                                    "patterns": [ "^Software\\\\Vendor.*" ],
+                                    "access": "Full2RW"
+                                },
+                                {
+                                    "type": "FakeDelete",
+                                    "hive": "HKLM",
+                                    "patterns": [ "^Software\\\\Vendor\\\\.*", "^Software\\\\Other.*" ]
+                                },
+                                {
+                                    "type": "DeletionMarker",
+                                    "hive": "HKCU",
+                                    "key": "^Software\\\\Vendor\\\\Hidden"
+                                },
+                                {
+                                    "type": "DeletionMarker",
+                                    "hive": "HKLM",
+                                    "key": "^Software\\\\Vendor.*",
+                                    "values": [ "^SubKey", "^Other" ]
+                                },
+                                {
+                                    "type": "Redirect",
+                                    "dependency": "java",
+                                    "data": [
+                                        {
+                                            "key": "Software\\random_key\\abc\\%dependency_version%",
+                                            "values": {
+                                                "version": "%dependency_version%-SNAPSHOT",
+                                                "path": "%dependency_root_path%\\bin",
+                                                "Install Path": "%dependency_root_path%"
+                                            }
+                                        },
+                                        {
+                                            "key": "Software\\other_key",
+                                            "values": {
+                                                "1.0": "%dependency_version%"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

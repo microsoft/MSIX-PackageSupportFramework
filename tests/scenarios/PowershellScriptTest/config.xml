@@ -10,6 +10,7 @@
         <executable>PowershellScriptTest.exe</executable>
         <startScript>
           <scriptPath>SayHello.ps1</scriptPath>
+          <scriptArguments></scriptArguments>
           <runOnce>false</runOnce>
         </startScript>
       </application>
@@ -18,10 +19,12 @@
         <executable>PowershellScriptTest.exe</executable>
         <startScript>
           <scriptPath>SayHello.ps1</scriptPath>
+          <scriptArguments></scriptArguments>
           <runOnce>false</runOnce>
         </startScript>
         <endScript>
           <scriptPath>SayHi.ps1</scriptPath>
+          <scriptArguments></scriptArguments>
           <runOnce>false</runOnce>
         </endScript>
       </application>
@@ -32,7 +35,7 @@
         <executable>PowershellScriptTest.exe</executable>
         <startScript>
           <scriptPath>SayWithArgument.ps1</scriptPath>
-          <scriptArguments>Start</scriptArguments>
+          <scriptArguments>'Start ArgumentScript' 'LocalAppData'</scriptArguments>
           <runOnce>false</runOnce>
         </startScript>
       </application>
