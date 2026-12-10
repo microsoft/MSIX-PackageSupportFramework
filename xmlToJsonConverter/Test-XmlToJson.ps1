@@ -53,6 +53,13 @@ function ConvertTo-Canonical($value)
     return $value
 }
 
+# Reads UTF-8 unless the file has a byte order mark, in both Windows PowerShell 5.1 and PowerShell 7.
+# (Get-Content in 5.1 reads files without a byte order mark as ANSI.)
+function Read-Text([string]$path)
+{
+    [System.IO.File]::ReadAllText($path)
+}
+
 function Get-CanonicalJson([string]$text)
 {
     ConvertTo-Canonical ($text | ConvertFrom-Json) | ConvertTo-Json -Depth 100 -Compress
@@ -71,11 +78,16 @@ foreach ($xmlFile in $Path)
         $expectedFile = [System.IO.Path]::ChangeExtension($xmlFile, '.json')
         $expectedErrorFile = [System.IO.Path]::ChangeExtension($xmlFile, '.error.txt')
 
-        $msxslOutput = & $msxsl $xmlFile $xsl -o $actualFile 2>&1 | Out-String
+        # Windows PowerShell 5.1 turns a native command's stderr into error records, which would stop the
+        # script here under $ErrorActionPreference = 'Stop', so collect them as plain text instead.
+        $msxslOutput = & {
+            $ErrorActionPreference = 'Continue'
+            & $msxsl $xmlFile $xsl -o $actualFile 2>&1 | ForEach-Object { "$_" }
+        } | Out-String
 
         if (Test-Path $expectedErrorFile)
         {
-            $expectedError = (Get-Content $expectedErrorFile -Raw).Trim()
+            $expectedError = (Read-Text $expectedErrorFile).Trim()
             if ($LASTEXITCODE -eq 0) { throw "expected the conversion to fail with: $expectedError" }
             if (-not $msxslOutput.Contains($expectedError)) { throw "expected error: $expectedError`n  actual output: $($msxslOutput.Trim())" }
             Write-Host "PASS  $name"
@@ -86,13 +98,13 @@ foreach ($xmlFile in $Path)
 
         try
         {
-            $actual = Get-CanonicalJson (Get-Content $actualFile -Raw)
+            $actual = Get-CanonicalJson (Read-Text $actualFile)
         }
         catch
         {
-            throw "output is not valid JSON: $($_.Exception.Message)`n$(Get-Content $actualFile -Raw)"
+            throw "output is not valid JSON: $($_.Exception.Message)`n$(Read-Text $actualFile)"
         }
-        $expected = Get-CanonicalJson (Get-Content $expectedFile -Raw)
+        $expected = Get-CanonicalJson (Read-Text $expectedFile)
 
         if ($actual -ceq $expected)
         {
