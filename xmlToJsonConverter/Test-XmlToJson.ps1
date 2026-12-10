@@ -3,16 +3,17 @@
     Regression test for Format.xsl.
 
 .DESCRIPTION
-    Converts every *.xml file in the TestCases folder with msxsl.exe and Format.xsl, then
-    compares the result with the *.json file of the same name. The comparison is on the
-    parsed JSON, so whitespace and key order don't matter but values and types do
-    (true and "true" are different).
+    Converts xml files with msxsl.exe and Format.xsl and checks the result:
+    - When a *.json file of the same name exists, the output must match it. The comparison is on
+      the parsed JSON, so whitespace and key order don't matter but values and types do
+      (true and "true" are different).
+    - When a *.error.txt file of the same name exists, the conversion must fail with that message.
 
-    Pass -Path to check other xml/json pairs instead, for example the scenario configs:
-        .\Test-XmlToJson.ps1 -Path ..\tests\scenarios\FileSystemTest\config.xml
+    By default this checks every case in the TestCases folder and every config xml/json pair under
+    tests\scenarios. Pass -Path to check other xml files instead.
 
 .OUTPUTS
-    Exit code 0 when every case matches, 1 otherwise.
+    Exit code 0 when every case passes, 1 otherwise.
 #>
 param(
     [string[]]$Path
@@ -26,7 +27,10 @@ $xsl = Join-Path $converterDir 'Format.xsl'
 
 if (-not $Path)
 {
-    $Path = Get-ChildItem (Join-Path $converterDir 'TestCases') -Filter *.xml | ForEach-Object FullName
+    $Path = @(Get-ChildItem (Join-Path $converterDir 'TestCases') -Filter *.xml | ForEach-Object FullName)
+    $Path += @(Get-ChildItem (Join-Path $converterDir '..\tests\scenarios') -Recurse -Filter config*.xml |
+        Where-Object { Test-Path ([System.IO.Path]::ChangeExtension($_.FullName, '.json')) } |
+        ForEach-Object FullName)
 }
 
 # Sort object keys recursively so that key order doesn't affect the comparison.
@@ -57,15 +61,28 @@ function Get-CanonicalJson([string]$text)
 $failed = 0
 foreach ($xmlFile in $Path)
 {
-    $xmlFile = (Resolve-Path $xmlFile).Path
-    $expectedFile = [System.IO.Path]::ChangeExtension($xmlFile, '.json')
-    $name = Split-Path $xmlFile -Leaf
+    $name = $xmlFile
     $actualFile = Join-Path ([System.IO.Path]::GetTempPath()) ("psf-xml2json-" + [guid]::NewGuid() + '.json')
 
     try
     {
-        & $msxsl $xmlFile $xsl -o $actualFile
-        if ($LASTEXITCODE -ne 0) { throw "msxsl.exe exited with $LASTEXITCODE" }
+        $xmlFile = (Resolve-Path $xmlFile).Path
+        $name = Resolve-Path $xmlFile -Relative
+        $expectedFile = [System.IO.Path]::ChangeExtension($xmlFile, '.json')
+        $expectedErrorFile = [System.IO.Path]::ChangeExtension($xmlFile, '.error.txt')
+
+        $msxslOutput = & $msxsl $xmlFile $xsl -o $actualFile 2>&1 | Out-String
+
+        if (Test-Path $expectedErrorFile)
+        {
+            $expectedError = (Get-Content $expectedErrorFile -Raw).Trim()
+            if ($LASTEXITCODE -eq 0) { throw "expected the conversion to fail with: $expectedError" }
+            if (-not $msxslOutput.Contains($expectedError)) { throw "expected error: $expectedError`n  actual output: $($msxslOutput.Trim())" }
+            Write-Host "PASS  $name"
+            continue
+        }
+
+        if ($LASTEXITCODE -ne 0) { throw "msxsl.exe exited with $LASTEXITCODE`n  $($msxslOutput.Trim())" }
 
         try
         {

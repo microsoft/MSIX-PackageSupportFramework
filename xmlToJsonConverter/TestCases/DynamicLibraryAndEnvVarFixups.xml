@@ -49,6 +49,20 @@
                     </config>
                 </fixup>
                 <fixup>
+                    <dll>DynamicLibraryFixup32.dll</dll>
+                    <config>
+                        <relativeDllPaths>
+                            <relativeDllPath>
+                                <name>Only.dll</name>
+                                <filepath>Only.dll</filepath>
+                            </relativeDllPath>
+                        </relativeDllPaths>
+                    </config>
+                </fixup>
+                <fixup>
+                    <dll>DynamicLibraryFixup64.dll</dll>
+                </fixup>
+                <fixup>
                     <dll>WaitForDebuggerFixup.dll</dll>
                     <config>
                         <enabled>false</enabled>

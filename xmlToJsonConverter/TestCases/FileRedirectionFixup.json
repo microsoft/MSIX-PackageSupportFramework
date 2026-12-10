@@ -7,7 +7,7 @@
             "executable": ".*",
             "fixups": [
                 {
-                    "dll": "FileRedirectionFixup.dll",
+                    "dll": "fileredirectionfixup64.dll",
                     "config": {
                         "redirectedPaths": {
                             "packageRelative": [
@@ -42,7 +42,8 @@
                                         {
                                             "base": "Contoso\\config",
                                             "patterns": [ ".*" ],
-                                            "redirectTargetBase": "FOLDERID_RoamingAppData"
+                                            "redirectTargetBase": "FOLDERID_RoamingAppData",
+                                            "isReadOnly": true
                                         }
                                     ]
                                 }

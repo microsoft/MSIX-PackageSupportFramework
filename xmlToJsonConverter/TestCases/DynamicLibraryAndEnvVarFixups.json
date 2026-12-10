@@ -27,6 +27,18 @@
                     }
                 },
                 {
+                    "dll": "DynamicLibraryFixup32.dll",
+                    "config": {
+                        "relativeDllPaths": [
+                            { "name": "Only.dll", "filepath": "Only.dll" }
+                        ]
+                    }
+                },
+                {
+                    "dll": "DynamicLibraryFixup64.dll",
+                    "config": {}
+                },
+                {
                     "dll": "WaitForDebuggerFixup.dll",
                     "config": { "enabled": false }
                 }

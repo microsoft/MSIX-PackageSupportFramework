@@ -10,6 +10,7 @@
             "arguments": "/silent",
             "workingDirectory": "VFS\\ProgramFilesX64\\App",
             "inPackageContext": true,
+            "waitForDebugger": false,
             "stopOnScriptError": true,
             "scriptExecutionMode": "-ExecutionPolicy ByPass",
             "monitor": {
@@ -29,15 +30,10 @@
             },
             "endScript": {
                 "scriptPath": "End.ps1",
-                "scriptArguments": "",
                 "runOnce": false,
                 "showWindow": true
             }
         }
     ],
-    "processes": [
-        {
-            "executable": "PsfLauncher.*"
-        }
-    ]
+    "enableReportError": false
 }

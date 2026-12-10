@@ -41,7 +41,14 @@
                                             "key": "Software\\random_key\\abc\\%dependency_version%",
                                             "values": {
                                                 "version": "%dependency_version%-SNAPSHOT",
-                                                "path": "%dependency_root_path%\\bin"
+                                                "path": "%dependency_root_path%\\bin",
+                                                "Install Path": "%dependency_root_path%"
+                                            }
+                                        },
+                                        {
+                                            "key": "Software\\other_key",
+                                            "values": {
+                                                "1.0": "%dependency_version%"
                                             }
                                         }
                                     ]

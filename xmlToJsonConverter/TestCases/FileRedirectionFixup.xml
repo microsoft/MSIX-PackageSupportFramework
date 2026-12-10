@@ -11,7 +11,7 @@
             <executable>.*</executable>
             <fixups>
                 <fixup>
-                    <dll>FileRedirectionFixup.dll</dll>
+                    <dll>fileredirectionfixup64.dll</dll>
                     <config>
                         <redirectedPaths>
                             <packageRelative>
@@ -59,7 +59,8 @@
                                             <patterns>
                                                 <pattern>.*</pattern>
                                             </patterns>
-                                            <redirectTargetBase>FOLDERID_RoamingAppData</redirectTargetBase>
+                                            <redirectedTargetBase>FOLDERID_RoamingAppData</redirectedTargetBase>
+                                            <isReadOnly>1</isReadOnly>
                                         </relativePath>
                                     </relativePaths>
                                 </knownFolder>

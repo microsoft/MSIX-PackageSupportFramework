@@ -102,7 +102,7 @@ To convert an xml configuration to json please use msxsl.exe located in the xmlT
 
 `msxsl.exe [location of your xml file] Format.xsl -o config.json`
 
-Element values are copied into the json as they are, so backslashes must already be escaped in the xml (for example `<pattern>.*\\.txt</pattern>`). The xml for each fixup follows its json layout; see the samples in `xmlToJsonConverter\TestCases`. If you change `Format.xsl`, run `xmlToJsonConverter\Test-XmlToJson.ps1` to check the conversion of those samples.
+Element values are copied into the json as they are, so backslashes must already be escaped in the xml (for example `<pattern>.*\\.txt</pattern>`). The xml for each fixup follows its json layout; see the samples in `xmlToJsonConverter\TestCases`. If you change `Format.xsl`, run `xmlToJsonConverter\Test-XmlToJson.ps1` to check the conversion of those samples and of the xml configs in `tests\scenarios`. Boolean elements accept `true`/`false` in any case and `1`/`0`; any other value stops the conversion with an error.
 
 ## Data/Telemetry
 Telemetry datapoint has been hooked to collect usage data and sends it to Microsoft to help improve our products and services. Read Microsoft's [privacy statement to learn more](https://privacy.microsoft.com/en-US/privacystatement). However, data will be collected only when the PSF binaries are used from [Nuget package](https://www.nuget.org/packages?q=packagesupportframework) 

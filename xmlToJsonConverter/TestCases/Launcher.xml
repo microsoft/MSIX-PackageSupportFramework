@@ -10,14 +10,15 @@
             <executable>VFS\\ProgramFilesX64\\App\\App.exe</executable>
             <arguments>/silent</arguments>
             <workingDirectory>VFS\\ProgramFilesX64\\App</workingDirectory>
-            <inPackageContext>true</inPackageContext>
-            <stopOnScriptError>true</stopOnScriptError>
+            <inPackageContext>True</inPackageContext>
+            <waitForDebugger>FALSE</waitForDebugger>
+            <stopOnScriptError> true </stopOnScriptError>
             <scriptExecutionMode>-ExecutionPolicy ByPass</scriptExecutionMode>
             <monitor>
                 <executable>PsfMonitor.exe</executable>
                 <arguments></arguments>
-                <asadmin>true</asadmin>
-                <wait>false</wait>
+                <asadmin>1</asadmin>
+                <wait>0</wait>
             </monitor>
             <startScript>
                 <scriptPath>Start.ps1</scriptPath>
@@ -32,12 +33,10 @@
                 <scriptPath>End.ps1</scriptPath>
                 <runOnce>false</runOnce>
                 <showWindow>true</showWindow>
+                <waitForScriptToFinish></waitForScriptToFinish>
+                <timeout/>
             </endScript>
         </application>
     </applications>
-    <processes>
-        <process>
-            <executable>PsfLauncher.*</executable>
-        </process>
-    </processes>
+    <enableReportError>false</enableReportError>
 </configuration>

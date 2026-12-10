@@ -19,12 +19,18 @@
             <xsl:if test="workingDirectory">
             , "workingDirectory": "<xsl:value-of select="workingDirectory"/>"
             </xsl:if>
-            <xsl:if test="inPackageContext">
-            , "inPackageContext": <xsl:value-of select="inPackageContext"/>
-            </xsl:if>
-            <xsl:if test="stopOnScriptError">
-            , "stopOnScriptError": <xsl:value-of select="stopOnScriptError"/>
-            </xsl:if>
+            <xsl:call-template name="boolProperty">
+                <xsl:with-param name="name">inPackageContext</xsl:with-param>
+                <xsl:with-param name="node" select="inPackageContext"/>
+            </xsl:call-template>
+            <xsl:call-template name="boolProperty">
+                <xsl:with-param name="name">waitForDebugger</xsl:with-param>
+                <xsl:with-param name="node" select="waitForDebugger"/>
+            </xsl:call-template>
+            <xsl:call-template name="boolProperty">
+                <xsl:with-param name="name">stopOnScriptError</xsl:with-param>
+                <xsl:with-param name="node" select="stopOnScriptError"/>
+            </xsl:call-template>
             <xsl:if test="scriptExecutionMode">
             , "scriptExecutionMode": "<xsl:value-of select="scriptExecutionMode"/>"
             </xsl:if>
@@ -33,12 +39,14 @@
             {
                 "executable": "<xsl:value-of select="monitor/executable"/>"
                 , "arguments": "<xsl:value-of select="monitor/arguments"/>"
-                <xsl:if test="monitor/asadmin">
-                    , "asadmin": <xsl:value-of select="monitor/asadmin"/>
-                </xsl:if>
-                <xsl:if test="monitor/wait">
-                    , "wait": <xsl:value-of select="monitor/wait"/>
-                </xsl:if>
+                <xsl:call-template name="boolProperty">
+                    <xsl:with-param name="name">asadmin</xsl:with-param>
+                    <xsl:with-param name="node" select="monitor/asadmin"/>
+                </xsl:call-template>
+                <xsl:call-template name="boolProperty">
+                    <xsl:with-param name="name">wait</xsl:with-param>
+                    <xsl:with-param name="node" select="monitor/wait"/>
+                </xsl:call-template>
             }
             </xsl:if>
             <xsl:if test="startScript">
@@ -58,8 +66,9 @@
         ,
         </xsl:if>
     </xsl:for-each>
-    ],
-    "processes" : [
+    ]
+    <xsl:if test="processes">
+    , "processes" : [
     <xsl:for-each select="processes/process">
         {
             "executable": "<xsl:value-of select="executable"/>"
@@ -67,15 +76,20 @@
             ,"fixups": [
                 <xsl:for-each select="fixups/fixup">
                 {
-                    <xsl:variable name="dllName" select="dll" />
+                    <!-- Windows file names are case-insensitive, so match the dll name in lower case. -->
+                    <xsl:variable name="dllName" select="translate(dll, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')" />
                     "dll": "<xsl:value-of select="dll"/>"
-                    <xsl:if test="contains($dllName, 'WaitForDebuggerFixup')">
+                    <xsl:if test="contains($dllName, 'waitfordebuggerfixup') and normalize-space(config/enabled) != ''">
                         , "config" :
                         {
-                            "enabled": <xsl:value-of select="config/enabled"/>
+                            <xsl:call-template name="boolProperty">
+                                <xsl:with-param name="name">enabled</xsl:with-param>
+                                <xsl:with-param name="node" select="config/enabled"/>
+                                <xsl:with-param name="comma" select="false()"/>
+                            </xsl:call-template>
                         }
                     </xsl:if>
-                    <xsl:if test="contains($dllName, 'TraceFixup')">
+                    <xsl:if test="contains($dllName, 'tracefixup')">
                         ,"config":
                         {
                             <xsl:if test="config/traceMethod">
@@ -123,24 +137,28 @@
                                 }
                             </xsl:if>
 
-                            <xsl:if test="config/waitForDebugger">
-                            , "waitForDebugger": <xsl:value-of select="config/waitForDebugger"/>
-                            </xsl:if>
+                            <xsl:call-template name="boolProperty">
+                                <xsl:with-param name="name">waitForDebugger</xsl:with-param>
+                                <xsl:with-param name="node" select="config/waitForDebugger"/>
+                            </xsl:call-template>
 
-                            <xsl:if test="config/traceFunctionEntry">
-                                , "traceFunctionEntry": <xsl:value-of select="config/traceFunctionEntry"/>
-                            </xsl:if>
+                            <xsl:call-template name="boolProperty">
+                                <xsl:with-param name="name">traceFunctionEntry</xsl:with-param>
+                                <xsl:with-param name="node" select="config/traceFunctionEntry"/>
+                            </xsl:call-template>
 
-                            <xsl:if test="config/traceCallingModule">
-                                , "traceCallingModule": <xsl:value-of select="config/traceCallingModule"/>
-                            </xsl:if>
+                            <xsl:call-template name="boolProperty">
+                                <xsl:with-param name="name">traceCallingModule</xsl:with-param>
+                                <xsl:with-param name="node" select="config/traceCallingModule"/>
+                            </xsl:call-template>
 
-                            <xsl:if test="config/ignoreDllLoad">
-                                ,"ignoreDllLoad": <xsl:value-of select="config/ignoreDllLoad" />
-                            </xsl:if>
+                            <xsl:call-template name="boolProperty">
+                                <xsl:with-param name="name">ignoreDllLoad</xsl:with-param>
+                                <xsl:with-param name="node" select="config/ignoreDllLoad"/>
+                            </xsl:call-template>
                         }
                     </xsl:if>
-                    <xsl:if test="contains($dllName, 'FileRedirection')">
+                    <xsl:if test="contains($dllName, 'fileredirection')">
                         <xsl:variable name="redirectedPaths" select="config/redirectedPaths" />
                         ,"config":
                         {
@@ -194,7 +212,7 @@
                             }
                         }
                     </xsl:if>
-                    <xsl:if test="contains($dllName, 'RegLegacyFixups')">
+                    <xsl:if test="contains($dllName, 'reglegacyfixups')">
                         ,"config": [
                         <xsl:for-each select="config/remediations">
                             {
@@ -232,8 +250,17 @@
                                                 {
                                                     "key": "<xsl:value-of select="key"/>",
                                                     "values": {
+                                                    <!-- <value name="Install Path">data</value> allows registry value names that
+                                                         aren't valid element names; <version>data</version> is the short form. -->
                                                     <xsl:for-each select="values/*">
-                                                        "<xsl:value-of select="local-name()"/>": "<xsl:value-of select="current()"/>"
+                                                        <xsl:choose>
+                                                            <xsl:when test="self::value and @name">
+                                                                "<xsl:value-of select="@name"/>": "<xsl:value-of select="current()"/>"
+                                                            </xsl:when>
+                                                            <xsl:otherwise>
+                                                                "<xsl:value-of select="local-name()"/>": "<xsl:value-of select="current()"/>"
+                                                            </xsl:otherwise>
+                                                        </xsl:choose>
                                                         <xsl:if test="position()!=last()">
                                                             ,
                                                         </xsl:if>
@@ -259,12 +286,19 @@
                         </xsl:for-each>
                         ]
                     </xsl:if>
-                    <xsl:if test="contains($dllName, 'DynamicLibraryFixup')">
+                    <xsl:if test="contains($dllName, 'dynamiclibraryfixup')">
                         ,"config":
                         {
-                            "forcePackageDllUse": <xsl:value-of select="config/forcePackageDllUse"/>
+                            <xsl:call-template name="boolProperty">
+                                <xsl:with-param name="name">forcePackageDllUse</xsl:with-param>
+                                <xsl:with-param name="node" select="config/forcePackageDllUse"/>
+                                <xsl:with-param name="comma" select="false()"/>
+                            </xsl:call-template>
                             <xsl:if test="config/relativeDllPaths">
-                                , "relativeDllPaths": [
+                                <xsl:if test="normalize-space(config/forcePackageDllUse) != ''">
+                                ,
+                                </xsl:if>
+                                "relativeDllPaths": [
                                 <xsl:for-each select="config/relativeDllPaths/relativeDllPath">
                                     {
                                         "name": "<xsl:value-of select="name"/>",
@@ -278,7 +312,7 @@
                             </xsl:if>
                         }
                     </xsl:if>
-                    <xsl:if test="contains($dllName, 'EnvVarFixup')">
+                    <xsl:if test="contains($dllName, 'envvarfixup')">
                         ,"config":
                         {
                             "envVars": [
@@ -313,6 +347,11 @@
         </xsl:if>
     </xsl:for-each>
     ]
+    </xsl:if>
+    <xsl:call-template name="boolProperty">
+        <xsl:with-param name="name">enableReportError</xsl:with-param>
+        <xsl:with-param name="node" select="enableReportError"/>
+    </xsl:call-template>
 }
     </xsl:template>
 
@@ -321,23 +360,57 @@
         <xsl:param name="script"/>
                 {
                     "scriptPath": "<xsl:value-of select="$script/scriptPath"/>"
+                    <xsl:if test="$script/scriptArguments">
                     , "scriptArguments": "<xsl:value-of select="$script/scriptArguments"/>"
-                    <xsl:if test="$script/runInVirtualEnvironment">
-                    , "runInVirtualEnvironment": <xsl:value-of select="$script/runInVirtualEnvironment"/>
                     </xsl:if>
-                    <xsl:if test="$script/runOnce">
-                    , "runOnce": <xsl:value-of select="$script/runOnce"/>
-                    </xsl:if>
-                    <xsl:if test="$script/showWindow">
-                    , "showWindow": <xsl:value-of select="$script/showWindow"/>
-                    </xsl:if>
-                    <xsl:if test="$script/waitForScriptToFinish">
-                    , "waitForScriptToFinish": <xsl:value-of select="$script/waitForScriptToFinish"/>
-                    </xsl:if>
-                    <xsl:if test="$script/timeout">
-                    , "timeout": <xsl:value-of select="$script/timeout"/>
+                    <xsl:call-template name="boolProperty">
+                        <xsl:with-param name="name">runInVirtualEnvironment</xsl:with-param>
+                        <xsl:with-param name="node" select="$script/runInVirtualEnvironment"/>
+                    </xsl:call-template>
+                    <xsl:call-template name="boolProperty">
+                        <xsl:with-param name="name">runOnce</xsl:with-param>
+                        <xsl:with-param name="node" select="$script/runOnce"/>
+                    </xsl:call-template>
+                    <xsl:call-template name="boolProperty">
+                        <xsl:with-param name="name">showWindow</xsl:with-param>
+                        <xsl:with-param name="node" select="$script/showWindow"/>
+                    </xsl:call-template>
+                    <xsl:call-template name="boolProperty">
+                        <xsl:with-param name="name">waitForScriptToFinish</xsl:with-param>
+                        <xsl:with-param name="node" select="$script/waitForScriptToFinish"/>
+                    </xsl:call-template>
+                    <xsl:if test="normalize-space($script/timeout) != ''">
+                        <xsl:if test="translate(normalize-space($script/timeout), '0123456789', '') != ''">
+                            <xsl:message terminate="yes">timeout must be a whole number of seconds, not '<xsl:value-of select="$script/timeout"/>'.</xsl:message>
+                        </xsl:if>
+                    , "timeout": <xsl:value-of select="normalize-space($script/timeout)"/>
                     </xsl:if>
                 }
+    </xsl:template>
+
+    <!--
+        Writes , "name": true or false for a boolean element. Accepts true/false in any case and 1/0, which some readmes use.
+        Writes nothing when the element is missing or empty, and stops the conversion on any other value
+        rather than producing a config.json that PSF can't read.
+    -->
+    <xsl:template name="boolProperty">
+        <xsl:param name="name"/>
+        <xsl:param name="node"/>
+        <xsl:param name="comma" select="true()"/>
+        <xsl:variable name="value" select="translate(normalize-space($node), 'TRUEFALS', 'truefals')"/>
+        <xsl:if test="$value != ''">
+            <xsl:if test="$comma">, </xsl:if>
+            <xsl:text>"</xsl:text>
+            <xsl:value-of select="$name"/>
+            <xsl:text>": </xsl:text>
+            <xsl:choose>
+                <xsl:when test="$value = 'true' or $value = '1'">true</xsl:when>
+                <xsl:when test="$value = 'false' or $value = '0'">false</xsl:when>
+                <xsl:otherwise>
+                    <xsl:message terminate="yes"><xsl:value-of select="$name"/> must be true or false, not '<xsl:value-of select="$node"/>'.</xsl:message>
+                </xsl:otherwise>
+            </xsl:choose>
+        </xsl:if>
     </xsl:template>
 
     <!-- A FileRedirectionFixup base/patterns object: a pathConfig or a knownFolder relativePath. -->
@@ -348,16 +421,19 @@
                                             <xsl:call-template name="stringArray">
                                                 <xsl:with-param name="items" select="patterns/pattern"/>
                                             </xsl:call-template>
-                                            <xsl:if test="redirectTargetBase">
-                                            , "redirectTargetBase": "<xsl:value-of select="redirectTargetBase"/>"
+                                            <!-- The FileRedirectionFixup readme's XML example used to spell these
+                                                 redirectedTargetBase, IsExclusion and IsReadOnly. -->
+                                            <xsl:if test="redirectTargetBase|redirectedTargetBase">
+                                            , "redirectTargetBase": "<xsl:value-of select="redirectTargetBase|redirectedTargetBase"/>"
                                             </xsl:if>
-                                            <!-- The FileRedirectionFixup readme spells these with a capital I in its XML example. -->
-                                            <xsl:if test="isExclusion|IsExclusion">
-                                            , "isExclusion": <xsl:value-of select="isExclusion|IsExclusion"/>
-                                            </xsl:if>
-                                            <xsl:if test="isReadOnly|IsReadOnly">
-                                            , "isReadOnly": <xsl:value-of select="isReadOnly|IsReadOnly"/>
-                                            </xsl:if>
+                                            <xsl:call-template name="boolProperty">
+                                                <xsl:with-param name="name">isExclusion</xsl:with-param>
+                                                <xsl:with-param name="node" select="isExclusion|IsExclusion"/>
+                                            </xsl:call-template>
+                                            <xsl:call-template name="boolProperty">
+                                                <xsl:with-param name="name">isReadOnly</xsl:with-param>
+                                                <xsl:with-param name="node" select="isReadOnly|IsReadOnly"/>
+                                            </xsl:call-template>
                                         }
     </xsl:template>
 

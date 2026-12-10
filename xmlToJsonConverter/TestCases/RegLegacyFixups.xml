@@ -52,6 +52,12 @@
                                     <values>
                                         <version>%dependency_version%-SNAPSHOT</version>
                                         <path>%dependency_root_path%\\bin</path>
+                                        <value name="Install Path">%dependency_root_path%</value>                                    </values>
+                                </data>
+                                <data>
+                                    <key>Software\\other_key</key>
+                                    <values>
+                                        <value name="1.0">%dependency_version%</value>
                                     </values>
                                 </data>
                             </remediation>
