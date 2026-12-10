@@ -7,6 +7,24 @@
         Run Test-XmlToJson.ps1 after changing this file.
     -->
     <xsl:template match="configuration">
+    <!-- Check the elements on the way to each fixup, so a misspelled <processes>, <process>, <fixups> or <fixup>
+         isn't skipped together with everything under it. -->
+    <xsl:call-template name="checkElements">
+        <xsl:with-param name="parent" select="."/>
+        <xsl:with-param name="allowed"> applications processes enableReportError </xsl:with-param>
+    </xsl:call-template>
+    <xsl:call-template name="checkElements">
+        <xsl:with-param name="parent" select="processes"/>
+        <xsl:with-param name="allowed"> process* </xsl:with-param>
+    </xsl:call-template>
+    <xsl:call-template name="checkElements">
+        <xsl:with-param name="parent" select="processes/process"/>
+        <xsl:with-param name="allowed"> executable fixups </xsl:with-param>
+    </xsl:call-template>
+    <xsl:call-template name="checkElements">
+        <xsl:with-param name="parent" select="processes/process/fixups"/>
+        <xsl:with-param name="allowed"> fixup* </xsl:with-param>
+    </xsl:call-template>
 {
     "applications" : [
     <xsl:for-each select="applications/application">
@@ -83,6 +101,12 @@
                         <xsl:with-param name="parent" select="."/>
                         <xsl:with-param name="allowed"> dll config </xsl:with-param>
                     </xsl:call-template>
+                    <xsl:call-template name="checkValues">
+                        <xsl:with-param name="values" select="dll"/>
+                    </xsl:call-template>
+                    <xsl:for-each select="(dll/@*)[1]">
+                        <xsl:call-template name="attributeError"/>
+                    </xsl:for-each>
                     <!--
                         Name the fixup the way PSF matches dll names (find_config in PsfRuntime\Config.cpp): ignore case,
                         then remove .dll and a trailing 32 or 64, so FileRedirectionFixup64.dll is FileRedirectionFixup.
@@ -104,6 +128,9 @@
                             <xsl:with-param name="allowed"> enabled </xsl:with-param>
                         </xsl:call-template>
                         <xsl:call-template name="checkAttributes"/>
+                        <xsl:call-template name="checkValues">
+                            <xsl:with-param name="values" select="config/enabled"/>
+                        </xsl:call-template>
                         <xsl:if test="normalize-space(config/enabled) != ''">
                         , "config" :
                         {
@@ -121,14 +148,28 @@
                             <xsl:with-param name="allowed"> traceMethod traceLevels breakOn waitForDebugger traceFunctionEntry traceCallingModule ignoreDllLoad </xsl:with-param>
                         </xsl:call-template>
                         <xsl:call-template name="checkElements">
-                            <xsl:with-param name="parent" select="config/traceLevels | config/breakOn"/>
-                            <xsl:with-param name="allowed"> traceLevel* break* </xsl:with-param>
+                            <xsl:with-param name="parent" select="config/traceLevels"/>
+                            <xsl:with-param name="allowed"> traceLevel* </xsl:with-param>
+                        </xsl:call-template>
+                        <xsl:call-template name="checkElements">
+                            <xsl:with-param name="parent" select="config/breakOn"/>
+                            <xsl:with-param name="allowed"> break* </xsl:with-param>
                         </xsl:call-template>
                         <xsl:call-template name="checkAttributes">
                             <xsl:with-param name="allowed"> traceLevels/traceLevel@level breakOn/break@level </xsl:with-param>
                         </xsl:call-template>
-                        <xsl:for-each select="(config/traceLevels/traceLevel | config/breakOn/break)[normalize-space(@level) = ''][1]">
-                            <xsl:message terminate="yes"><xsl:value-of select="normalize-space(ancestor::fixup/dll)"/>: every &lt;<xsl:value-of select="name()"/>&gt; needs a level attribute, for example level="default".</xsl:message>
+                        <xsl:call-template name="checkValues">
+                            <xsl:with-param name="values" select="config/*[not(self::traceLevels or self::breakOn)] | config/traceLevels/traceLevel | config/breakOn/break"/>
+                        </xsl:call-template>
+                        <xsl:for-each select="config/traceLevels/traceLevel | config/breakOn/break">
+                            <xsl:variable name="level" select="normalize-space(@level)"/>
+                            <xsl:if test="$level = ''">
+                                <xsl:message terminate="yes"><xsl:value-of select="normalize-space(ancestor::fixup/dll)"/>: every &lt;<xsl:value-of select="name()"/>&gt; needs a level attribute, for example level="default".</xsl:message>
+                            </xsl:if>
+                            <!-- PSF refuses a config.json in which an object has the same key twice. -->
+                            <xsl:if test="preceding-sibling::*[normalize-space(@level) = $level]">
+                                <xsl:message terminate="yes"><xsl:value-of select="normalize-space(ancestor::fixup/dll)"/>: &lt;<xsl:value-of select="name(..)"/>&gt; has more than one &lt;<xsl:value-of select="name()"/>&gt; with level="<xsl:value-of select="$level"/>".</xsl:message>
+                            </xsl:if>
                         </xsl:for-each>
                         <!-- Every property is written with a leading comma, and the comma before the first one is removed. -->
                         <xsl:variable name="traceProperties">
@@ -139,7 +180,7 @@
                                 , "traceLevels":
                                 {
                                     <xsl:for-each select="config/traceLevels/traceLevel">
-                                        "<xsl:value-of select="@level"/>": "<xsl:value-of select="current()"/>"
+                                        "<xsl:value-of select="normalize-space(@level)"/>": "<xsl:value-of select="current()"/>"
                                         <xsl:if test="position()!=last()">
                                             ,
                                         </xsl:if>
@@ -150,7 +191,7 @@
                                 , "breakOn":
                                 {
                                     <xsl:for-each select="config/breakOn/break">
-                                        "<xsl:value-of select="@level"/>": "<xsl:value-of select="current()"/>"
+                                        "<xsl:value-of select="normalize-space(@level)"/>": "<xsl:value-of select="current()"/>"
                                         <xsl:if test="position()!=last()">
                                             ,
                                         </xsl:if>
@@ -222,6 +263,9 @@
                             <xsl:with-param name="allowed"> pattern* </xsl:with-param>
                         </xsl:call-template>
                         <xsl:call-template name="checkAttributes"/>
+                        <xsl:call-template name="checkValues">
+                            <xsl:with-param name="values" select="$pathConfigs/*[not(self::patterns)] | $pathConfigs/patterns/pattern | $redirectedPaths/knownFolders/knownFolder/id"/>
+                        </xsl:call-template>
                         ,"config":
                         {
                             "redirectedPaths": {
@@ -306,6 +350,31 @@
                         <xsl:call-template name="checkAttributes">
                             <xsl:with-param name="allowed"> data/values/value@name </xsl:with-param>
                         </xsl:call-template>
+                        <xsl:call-template name="checkValues">
+                            <xsl:with-param name="values" select="config/remediations/remediation/*[not(self::patterns or self::values or self::data)]
+                                                                  | config/remediations/remediation/patterns/pattern
+                                                                  | config/remediations/remediation/values/value
+                                                                  | config/remediations/remediation/data/key
+                                                                  | config/remediations/remediation/data/values/*"/>
+                        </xsl:call-template>
+                        <!-- Each child of data/values becomes a key named after the registry value, and PSF refuses a
+                             config.json in which an object has the same key twice. -->
+                        <xsl:for-each select="config/remediations/remediation/data/values/*">
+                            <xsl:variable name="valueName">
+                                <xsl:call-template name="registryValueName"/>
+                            </xsl:variable>
+                            <!-- Registry value names are case-insensitive, so Path and path are the same value. -->
+                            <xsl:variable name="upper" select="'ABCDEFGHIJKLMNOPQRSTUVWXYZ'"/>
+                            <xsl:variable name="lower" select="'abcdefghijklmnopqrstuvwxyz'"/>
+                            <xsl:for-each select="preceding-sibling::*">
+                                <xsl:variable name="otherName">
+                                    <xsl:call-template name="registryValueName"/>
+                                </xsl:variable>
+                                <xsl:if test="translate($otherName, $upper, $lower) = translate($valueName, $upper, $lower)">
+                                    <xsl:message terminate="yes"><xsl:value-of select="normalize-space(ancestor::fixup/dll)"/>: a &lt;data&gt; has the registry value '<xsl:value-of select="$valueName"/>' more than once.</xsl:message>
+                                </xsl:if>
+                            </xsl:for-each>
+                        </xsl:for-each>
                         ,"config": [
                         <xsl:for-each select="config/remediations">
                             {
@@ -343,17 +412,8 @@
                                                 {
                                                     "key": "<xsl:value-of select="key"/>",
                                                     "values": {
-                                                    <!-- <value name="Install Path">data</value> allows registry value names that
-                                                         aren't valid element names; <version>data</version> is the short form. -->
                                                     <xsl:for-each select="values/*">
-                                                        <xsl:choose>
-                                                            <xsl:when test="self::value and @name">
-                                                                "<xsl:value-of select="@name"/>": "<xsl:value-of select="current()"/>"
-                                                            </xsl:when>
-                                                            <xsl:otherwise>
-                                                                "<xsl:value-of select="local-name()"/>": "<xsl:value-of select="current()"/>"
-                                                            </xsl:otherwise>
-                                                        </xsl:choose>
+                                                        "<xsl:call-template name="registryValueName"/>": "<xsl:value-of select="current()"/>"
                                                         <xsl:if test="position()!=last()">
                                                             ,
                                                         </xsl:if>
@@ -393,6 +453,9 @@
                             <xsl:with-param name="allowed"> name filepath </xsl:with-param>
                         </xsl:call-template>
                         <xsl:call-template name="checkAttributes"/>
+                        <xsl:call-template name="checkValues">
+                            <xsl:with-param name="values" select="config/forcePackageDllUse | config/relativeDllPaths/relativeDllPath/*"/>
+                        </xsl:call-template>
                         ,"config":
                         {
                             <xsl:call-template name="boolProperty">
@@ -432,6 +495,9 @@
                             <xsl:with-param name="allowed"> name value useregistry dependency </xsl:with-param>
                         </xsl:call-template>
                         <xsl:call-template name="checkAttributes"/>
+                        <xsl:call-template name="checkValues">
+                            <xsl:with-param name="values" select="config/envVars/envVar/*"/>
+                        </xsl:call-template>
                         ,"config":
                         {
                             "envVars": [
@@ -569,23 +635,24 @@
     <xsl:template name="checkElements">
         <xsl:param name="parent"/>
         <xsl:param name="allowed"/>
-        <xsl:variable name="dll" select="normalize-space(dll)"/>
+        <!-- Messages start with the dll name when called from a fixup. -->
+        <xsl:variable name="prefix" select="concat(normalize-space(dll), substring(': ', 1, 2 * (normalize-space(dll) != '')))"/>
         <xsl:for-each select="$parent/*">
             <xsl:variable name="name" select="name()"/>
             <xsl:choose>
                 <xsl:when test="contains($allowed, concat(' ', $name, '* '))"/>
                 <xsl:when test="contains($allowed, concat(' ', $name, ' '))">
                     <xsl:if test="preceding-sibling::*[name() = $name]">
-                        <xsl:message terminate="yes"><xsl:value-of select="$dll"/>: &lt;<xsl:value-of select="name(..)"/>&gt; has more than one &lt;<xsl:value-of select="$name"/>&gt;, and only the first would be converted.</xsl:message>
+                        <xsl:message terminate="yes"><xsl:value-of select="$prefix"/>&lt;<xsl:value-of select="name(..)"/>&gt; has more than one &lt;<xsl:value-of select="$name"/>&gt;, and only the first would be converted.</xsl:message>
                     </xsl:if>
                 </xsl:when>
                 <xsl:otherwise>
-                    <xsl:message terminate="yes"><xsl:value-of select="$dll"/>: Format.xsl doesn't convert &lt;<xsl:value-of select="$name"/>&gt; in &lt;<xsl:value-of select="name(..)"/>&gt;, so it would be left out of config.json. Check its spelling; element names are case-sensitive. Expected one of:<xsl:value-of select="translate($allowed, '*', '')"/></xsl:message>
+                    <xsl:message terminate="yes"><xsl:value-of select="$prefix"/>Format.xsl doesn't convert &lt;<xsl:value-of select="$name"/>&gt; in &lt;<xsl:value-of select="name(..)"/>&gt;, so it would be left out of config.json. Check its spelling; element names are case-sensitive. Expected one of:<xsl:value-of select="translate($allowed, '*', '')"/></xsl:message>
                 </xsl:otherwise>
             </xsl:choose>
         </xsl:for-each>
         <xsl:for-each select="($parent/text()[normalize-space() != ''])[1]">
-            <xsl:message terminate="yes"><xsl:value-of select="$dll"/>: Format.xsl doesn't convert the text '<xsl:value-of select="normalize-space()"/>' directly in &lt;<xsl:value-of select="name(..)"/>&gt;, so it would be left out of config.json. Expected child elements:<xsl:value-of select="translate($allowed, '*', '')"/></xsl:message>
+            <xsl:message terminate="yes"><xsl:value-of select="$prefix"/>Format.xsl doesn't convert the text '<xsl:value-of select="normalize-space()"/>' directly in &lt;<xsl:value-of select="name(..)"/>&gt;, so it would be left out of config.json. Expected child elements:<xsl:value-of select="translate($allowed, '*', '')"/></xsl:message>
         </xsl:for-each>
         <xsl:for-each select="($parent/@*)[1]">
             <xsl:call-template name="attributeError"/>
@@ -606,6 +673,25 @@
 
     <xsl:template name="attributeError">
         <xsl:message terminate="yes"><xsl:value-of select="normalize-space(ancestor::fixup/dll)"/>: Format.xsl doesn't convert the attribute <xsl:value-of select="name()"/>="<xsl:value-of select="."/>" on &lt;<xsl:value-of select="name(..)"/>&gt;, so it would be left out of config.json.</xsl:message>
+    </xsl:template>
+
+    <!--
+        Called from a fixup. Stops the conversion if an element in $values, whose text is written as a value, has
+        child elements: their text would be merged into one value.
+    -->
+    <xsl:template name="checkValues">
+        <xsl:param name="values"/>
+        <xsl:for-each select="($values/*)[1]">
+            <xsl:message terminate="yes"><xsl:value-of select="normalize-space(ancestor::fixup/dll)"/>: &lt;<xsl:value-of select="name(..)"/>&gt; holds a value, so the &lt;<xsl:value-of select="name()"/>&gt; inside it would be merged into that value's text.</xsl:message>
+        </xsl:for-each>
+    </xsl:template>
+
+    <!-- The registry value name of a RegLegacyFixups data/values child: the name attribute of <value name="...">, or the element name. -->
+    <xsl:template name="registryValueName">
+        <xsl:choose>
+            <xsl:when test="self::value and @name"><xsl:value-of select="@name"/></xsl:when>
+            <xsl:otherwise><xsl:value-of select="local-name()"/></xsl:otherwise>
+        </xsl:choose>
     </xsl:template>
 
     <xsl:template name="stringArray">

@@ -24,7 +24,7 @@
                         <traceMethod>outputDebugString</traceMethod>
                         <traceLevels>
                             <traceLevel level="filesystem">allFailures</traceLevel>
-                            <traceLevel level="default">always</traceLevel>
+                            <traceLevel level=" default ">always</traceLevel>
                         </traceLevels>
                         <breakOn>
                             <break level="default">unexpectedFailures</break>

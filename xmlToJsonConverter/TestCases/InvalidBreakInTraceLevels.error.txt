@@ -1,0 +1,1 @@
+TraceFixup.dll: Format.xsl doesn't convert <break> in <traceLevels>

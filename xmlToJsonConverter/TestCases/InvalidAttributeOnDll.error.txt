@@ -1,0 +1,1 @@
+TraceFixup.dll: Format.xsl doesn't convert the attribute arch="x64" on <dll>
