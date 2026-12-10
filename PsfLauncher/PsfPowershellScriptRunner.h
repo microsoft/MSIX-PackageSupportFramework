@@ -26,9 +26,11 @@ public:
 		auto endScriptInformationObject = PSFQueryEndScriptInfo();
 
 		//If we want to run at least one script make sure powershell is installed on the computer.
+		//Scripts are run with this exact file, so the PowerShell that was checked is the one that runs.
 		if (startScriptInformationObject || endScriptInformationObject)
 		{
-			THROW_HR_IF_MSG(ERROR_NOT_SUPPORTED, !CheckIfPowershellIsInstalled(), "PowerShell is not installed.  Please install PowerShell to run scripts in PSF");
+			m_powershellPath = GetPowershellPath();
+			THROW_HR_IF_MSG(HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED), m_powershellPath.empty(), "PowerShell is not installed.  Please install PowerShell to run scripts in PSF");
 		}
 
 		bool stopOnScriptError = false;
@@ -108,6 +110,7 @@ private:
 	ScriptInformation m_startingScriptInformation;
 	ScriptInformation m_endingScriptInformation;
 	ProcThreadAttributeList m_AttributeList;
+	std::filesystem::path m_powershellPath;
 
 	void RunScript(ScriptInformation& script)
 	{
@@ -275,14 +278,15 @@ private:
 				MessageBoxEx(NULL, L"'StartingScriptWrapper.ps1' was not found. This is required to run the PowerShell scripts through PSF. The app might continue to run but not behave as expected. Kindly add it inside the package and re-install the application.", L"MSIX Packet Support Framework", MB_OK | MB_ICONWARNING, 0);
 			}
 		}
-		std::wstring commandString = L"Powershell.exe ";
+		std::wstring commandString = L"\"" + m_powershellPath.native() + L"\" ";
 		commandString.append(scriptExecutionMode);
 		commandString.append(L" -file \"" + SSWrapper.native() + L"\" "); /// StartingScriptWrapper.ps1 ");
 		commandString.append(L"\"");
 
 
 		// ScriptWrapper uses invoke-expression so we need the expression to launch another powershell to run a file with arguments.
-		commandString.append(L"Powershell.exe ");
+		// The call operator is needed because the path to powershell.exe is quoted.
+		commandString.append(L"& \'" + m_powershellPath.native() + L"\' ");
 		commandString.append(scriptExecutionMode);
 		commandString.append(L" -file ");
 
@@ -436,45 +440,28 @@ private:
 		return S_OK;
 	}
 
-	bool CheckIfPowershellIsInstalled()
-	{
-		// Scripts are started as "Powershell.exe", which resolves to Windows PowerShell in System32,
-		// so check for that file first. The legacy registry values are not reliable: removing
-		// PowerShell 2.0 deletes HKLM\SOFTWARE\Microsoft\PowerShell\1\Install but leaves the key
-		// in place (GitHub issues #260 and #262).
-		if (IsPowershellExecutablePresent())
-		{
-			return true;
-		}
-
-		// Fall back to the registry. PowerShell\3 is written by Windows PowerShell 3.0 and later,
-		// PowerShell\1 by older versions. Only read the values (never create keys), and treat a
-		// missing key or value as "not installed" rather than as an error.
-		return IsPowershellRegistered(L"SOFTWARE\\Microsoft\\PowerShell\\3") || IsPowershellRegistered(L"SOFTWARE\\Microsoft\\PowerShell\\1");
-	}
-
-	static bool IsPowershellExecutablePresent()
+	// Returns the full path to Windows PowerShell, or an empty path if it is not there.
+	// The legacy HKLM\SOFTWARE\Microsoft\PowerShell registry values are not checked: removing
+	// PowerShell 2.0 deletes PowerShell\1\Install but leaves the key in place (GitHub issues #260 and #262).
+	static std::filesystem::path GetPowershellPath()
 	{
 		wchar_t systemDirectory[MAX_PATH]{};
 		const UINT length = GetSystemDirectoryW(systemDirectory, ARRAYSIZE(systemDirectory));
 		if (length == 0 || length >= ARRAYSIZE(systemDirectory))
 		{
-			return false;
+			return {};
 		}
 
 		// For a 32-bit launcher on 64-bit Windows, WOW64 file system redirection maps this to SysWOW64,
 		// which has its own copy of powershell.exe.
 		const std::filesystem::path powershellPath = std::filesystem::path(systemDirectory) / L"WindowsPowerShell" / L"v1.0" / L"powershell.exe";
 		const DWORD attributes = GetFileAttributesW(powershellPath.c_str());
-		return (attributes != INVALID_FILE_ATTRIBUTES) && ((attributes & FILE_ATTRIBUTE_DIRECTORY) == 0);
-	}
+		if ((attributes == INVALID_FILE_ATTRIBUTES) || ((attributes & FILE_ATTRIBUTE_DIRECTORY) != 0))
+		{
+			return {};
+		}
 
-	static bool IsPowershellRegistered(const wchar_t* subKey)
-	{
-		DWORD install = 0;
-		DWORD size = sizeof(install);
-		const LSTATUS result = RegGetValueW(HKEY_LOCAL_MACHINE, subKey, L"Install", RRF_RT_REG_DWORD, nullptr, &install, &size);
-		return (result == ERROR_SUCCESS) && (install == 1);
+		return powershellPath;
 	}
 
 };
