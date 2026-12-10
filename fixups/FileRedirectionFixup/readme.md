@@ -285,14 +285,14 @@ To read the example, it might help to read from the bottom element up. In this e
                 <patterns>
                     <pattern>AutoUpdate\\.ini$</pattern>
                 </patterns>
-                <redirectedTargetBase>H:</redirectedTargetBase>
+                <redirectTargetBase>H:</redirectTargetBase>
                 <IsReadOnly>true</IsReadOnly>
             </pathConfig>
             <pathConfig>
                 <base>configs</base>
                 <patterns>
                     <pattern>.*\\.[eE][xX][eE]$</pattern>
-                    <pattern>.*\\.[dD][lL][lL]$</patterns>
+                    <pattern>.*\\.[dD][lL][lL]$</pattern>
                     <pattern>.*\\.[tT][lL][bB]$</pattern>
                     <pattern>.*\\.[cC][oO][mM]$</pattern>
                 </patterns>
@@ -302,7 +302,7 @@ To read the example, it might help to read from the bottom element up. In this e
                 <base>configs</base>
                 <patterns>
                     <pattern>.*</pattern>
-                <patterns>
+                </patterns>
                 <redirectTargetBase>H:</redirectTargetBase>
             </pathConfig>
             <pathConfig>

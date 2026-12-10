@@ -59,3 +59,26 @@ When useregistry is not specified, any attempt by the application to set an envi
 When useregistry is specified, regardless of where the value was located, it will be written to the HKCU\EnvironmentVariables key so that the write will succeed on systems that support it.
 
 Either `useregistry` or `dependency` field should be provided. Provind both or none is an error.
+
+# XML Example
+Here is the equivalent config section when using XML to specify.
+
+```xml
+<fixup>
+    <dll>EnvVarFixup.dll</dll>
+    <config>
+        <envVars>
+            <envVar>
+                <name>Var1Name</name>
+                <value>SpecifiedValue1</value>
+                <useregistry>false</useregistry>
+            </envVar>
+            <envVar>
+                <name>JAVA_HOME</name>
+                <value>%dependency_root_path%\\bin</value>
+                <dependency>java</dependency>
+            </envVar>
+        </envVars>
+    </config>
+</fixup>
+```

@@ -212,14 +212,14 @@ Here is the equivalent config section when using XML to specify.
 ```xml
 <fixups>
 	<fixup>
-		<dll>RegLegacyFixups</dll>
+		<dll>RegLegacyFixups.dll</dll>
 		<config>
-			<rediations>
+			<remediations>
 				<remediation>
 					<type>ModifyKeyAccess</type>
 					<hive>HKCU</hive>
 					<patterns>
-						<patern>^Software\\\\Vendor.*</pattern>
+						<pattern>^Software\\\\Vendor.*</pattern>
 					</patterns>
 					<access>Full2RW</access>
 				</remediation>
@@ -227,7 +227,7 @@ Here is the equivalent config section when using XML to specify.
 					<type>ModifyKeyAccess</type>
 					<hive>HKLM</hive>
 					<patterns>
-						<patern>^[Ss][Oo][Ff][Tt][Ww][Aa][Rr][Ee]\\\\Vendor.*</pattern>
+						<pattern>^[Ss][Oo][Ff][Tt][Ww][Aa][Rr][Ee]\\\\Vendor.*</pattern>
 					</patterns>
 					<access>RW2R</access>
 				</remediation>
@@ -235,21 +235,20 @@ Here is the equivalent config section when using XML to specify.
 					<type>FakeDelete</type>
 					<hive>HKCU</hive>
 					<patterns>
-						<patern>^[Ss][Oo][Ff][Tt][Ww][Aa][Rr][Ee]\\\\Vendor\\\\.*</pattern>
+						<pattern>^[Ss][Oo][Ff][Tt][Ww][Aa][Rr][Ee]\\\\Vendor\\\\.*</pattern>
 					</patterns>
-					<access>RW2R</access>
 				</remediation>
 				<remediation>
 					<type>DeletionMarker</type>
 					<hive>HKCU</hive>
-					<key>"^[Ss][Oo][Ff][Tt][Ww][Aa][Rr][Ee]\\\\Vendor\\\\.*"</key>
+					<key>^[Ss][Oo][Ff][Tt][Ww][Aa][Rr][Ee]\\\\Vendor\\\\.*</key>
 				</remediation>
 				<remediation>
 					<type>DeletionMarker</type>
 					<hive>HKLM</hive>
-					<key>"^Software\\\\Vendor.*"</key>
+					<key>^Software\\\\Vendor.*</key>
 					<values>
-						<value>"^SubKey"</value>
+						<value>^SubKey</value>
 					</values>
 				</remediation>
 				<remediation>
