@@ -106,7 +106,14 @@ if ($TestConfigFromXML)
                 Copy-Item $configurationFile -destination ("$configurationFile"+"_bak")
             
                 $configFileName = $configurationFile.baseName
-                start-process -FilePath ..\..\..\xmlToJsonConverter\msxsl.exe -ArgumentList "$configFileName.xml ..\..\..\xmlToJsonConverter\Format.xsl -o $configurationFile" -NoNewWindow
+                $conversion = start-process -FilePath ..\..\..\xmlToJsonConverter\msxsl.exe -ArgumentList "$configFileName.xml ..\..\..\xmlToJsonConverter\Format.xsl -o $configurationFile" -NoNewWindow -Wait -PassThru
+                if ($conversion.ExitCode -ne 0)
+                {
+                    # msxsl leaves partial output behind when the conversion fails, so put the original json back.
+                    Write-Host "Converting $($dir.Name)\$configFileName.xml failed; using the original json" -ForegroundColor Red
+                    Copy-Item ("$configurationFile"+"_bak") -destination $configurationFile
+                    $global:failedTests++
+                }
             }
             pop-location
         }

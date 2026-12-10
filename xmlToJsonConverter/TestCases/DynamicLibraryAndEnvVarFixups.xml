@@ -49,7 +49,7 @@
                     </config>
                 </fixup>
                 <fixup>
-                    <dll>DynamicLibraryFixup32.dll</dll>
+                    <dll>DYNAMICLIBRARYFIXUP32.DLL</dll>
                     <config>
                         <relativeDllPaths>
                             <relativeDllPath>

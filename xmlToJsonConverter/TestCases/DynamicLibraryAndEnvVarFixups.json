@@ -27,7 +27,7 @@
                     }
                 },
                 {
-                    "dll": "DynamicLibraryFixup32.dll",
+                    "dll": "DYNAMICLIBRARYFIXUP32.DLL",
                     "config": {
                         "relativeDllPaths": [
                             { "name": "Only.dll", "filepath": "Only.dll" }
