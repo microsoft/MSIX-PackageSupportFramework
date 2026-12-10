@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+    <applications>
+        <application>
+            <id>App</id>
+            <executable>App.exe</executable>
+        </application>
+    </applications>
+    <processes>
+        <process>
+            <executable>.*</executable>
+            <fixups>
+                <fixup>
+                    <dll>
+                        TraceFixup.dll
+                    </dll>
+                    <config>
+                        <waitForDebugger>true</waitForDebugger>
+                    </config>
+                </fixup>
+                <fixup>
+                    <dll>TraceFixup64.dll</dll>
+                    <config>
+                        <traceMethod>outputDebugString</traceMethod>
+                        <traceLevels>
+                            <traceLevel level="filesystem">allFailures</traceLevel>
+                            <traceLevel level=" default ">always</traceLevel>
+                        </traceLevels>
+                        <breakOn>
+                            <break level="default">unexpectedFailures</break>
+                        </breakOn>
+                        <ignoreDllLoad>0</ignoreDllLoad>
+                    </config>
+                </fixup>
+                <fixup>
+                    <dll>TraceFixup32.dll</dll>
+                    <config>
+                        <breakOn>
+                            <break level="registry">allFailures</break>
+                        </breakOn>
+                    </config>
+                </fixup>
+            </fixups>
+        </process>
+    </processes>
+</configuration>

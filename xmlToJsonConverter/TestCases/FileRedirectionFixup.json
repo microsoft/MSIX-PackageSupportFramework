@@ -1,0 +1,57 @@
+{
+    "applications": [
+        { "id": "App", "executable": "App.exe" }
+    ],
+    "processes": [
+        {
+            "executable": ".*",
+            "fixups": [
+                {
+                    "dll": "fileredirectionfixup64.dll",
+                    "config": {
+                        "redirectedPaths": {
+                            "packageRelative": [
+                                {
+                                    "base": "configs",
+                                    "patterns": [ "AutoUpdate\\.ini$" ],
+                                    "redirectTargetBase": "H:",
+                                    "isReadOnly": true
+                                },
+                                {
+                                    "base": "configs",
+                                    "patterns": [ ".*\\.[eE][xX][eE]$", ".*\\.[dD][lL][lL]$" ],
+                                    "isExclusion": true
+                                },
+                                {
+                                    "base": "",
+                                    "patterns": [ ".*" ]
+                                }
+                            ],
+                            "packageDriveRelative": [
+                                {
+                                    "base": "temp",
+                                    "patterns": [ ".*" ],
+                                    "isReadOnly": false,
+                                    "isExclusion": false
+                                }
+                            ],
+                            "knownFolders": [
+                                {
+                                    "id": "ProgramFilesX64",
+                                    "relativePaths": [
+                                        {
+                                            "base": "Contoso\\config",
+                                            "patterns": [ ".*" ],
+                                            "redirectTargetBase": "FOLDERID_RoamingAppData",
+                                            "isReadOnly": true
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

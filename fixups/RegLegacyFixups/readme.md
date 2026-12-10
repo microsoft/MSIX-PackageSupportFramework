@@ -171,7 +171,7 @@ Here is an example of using this fixup to address an application that contains a
 					"hive": "HKCU",
 					"patterns": [
 						"^[Ss][Oo][Ff][Tt][Ww][Aa][Rr][Ee]\\\\Vendor\\\\.*"
-					],
+					]
 				},
 				{
 					"type": "DeletionMarker",
@@ -193,7 +193,7 @@ Here is an example of using this fixup to address an application that contains a
 						{
 							"key": "Software\\random_key\\abc\\%dependency_version%",
 							"values": {
-								"version": "%dependency_version%-SNAPSHOT"
+								"version": "%dependency_version%-SNAPSHOT",
 								"path": "%dependency_root_path%\\bin"
 							}
 						}
@@ -209,17 +209,19 @@ Here is an example of using this fixup to address an application that contains a
 #XML Example
 Here is the equivalent config section when using XML to specify.
 
+In the `values` of a `Redirect`, the element name is the registry value name. For a value name that isn't a valid XML element name, such as `Install Path`, or for the default value, use `<value name="Install Path">data</value>` or `<value name="">data</value>`.
+
 ```xml
 <fixups>
 	<fixup>
-		<dll>RegLegacyFixups</dll>
+		<dll>RegLegacyFixups.dll</dll>
 		<config>
-			<rediations>
+			<remediations>
 				<remediation>
 					<type>ModifyKeyAccess</type>
 					<hive>HKCU</hive>
 					<patterns>
-						<patern>^Software\\\\Vendor.*</pattern>
+						<pattern>^Software\\\\Vendor.*</pattern>
 					</patterns>
 					<access>Full2RW</access>
 				</remediation>
@@ -227,29 +229,28 @@ Here is the equivalent config section when using XML to specify.
 					<type>ModifyKeyAccess</type>
 					<hive>HKLM</hive>
 					<patterns>
-						<patern>^[Ss][Oo][Ff][Tt][Ww][Aa][Rr][Ee]\\\\Vendor.*</pattern>
+						<pattern>^[Ss][Oo][Ff][Tt][Ww][Aa][Rr][Ee]\\\\Vendor.*</pattern>
 					</patterns>
-					<access>RW2R</access>
+					<access>RW2MaxAllowed</access>
 				</remediation>
 				<remediation>
 					<type>FakeDelete</type>
 					<hive>HKCU</hive>
 					<patterns>
-						<patern>^[Ss][Oo][Ff][Tt][Ww][Aa][Rr][Ee]\\\\Vendor\\\\.*</pattern>
+						<pattern>^[Ss][Oo][Ff][Tt][Ww][Aa][Rr][Ee]\\\\Vendor\\\\.*</pattern>
 					</patterns>
-					<access>RW2R</access>
 				</remediation>
 				<remediation>
 					<type>DeletionMarker</type>
 					<hive>HKCU</hive>
-					<key>"^[Ss][Oo][Ff][Tt][Ww][Aa][Rr][Ee]\\\\Vendor\\\\.*"</key>
+					<key>^[Ss][Oo][Ff][Tt][Ww][Aa][Rr][Ee]\\\\Vendor\\\\.*</key>
 				</remediation>
 				<remediation>
 					<type>DeletionMarker</type>
 					<hive>HKLM</hive>
-					<key>"^Software\\\\Vendor.*"</key>
+					<key>^Software\\\\Vendor.*</key>
 					<values>
-						<value>"^SubKey"</value>
+						<value>^SubKey</value>
 					</values>
 				</remediation>
 				<remediation>

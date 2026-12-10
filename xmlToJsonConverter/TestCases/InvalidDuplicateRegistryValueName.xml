@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+    <applications>
+        <application>
+            <id>App</id>
+            <executable>App.exe</executable>
+        </application>
+    </applications>
+    <processes>
+        <process>
+            <executable>.*</executable>
+            <fixups>
+                <fixup>
+                    <dll>RegLegacyFixups.dll</dll>
+                    <config>
+                        <remediations>
+                            <remediation>
+                                <type>Redirect</type>
+                                <dependency>java</dependency>
+                                <data>
+                                    <key>Software\key</key>
+                                    <values>
+                                        <Path>a</Path>
+                                        <value name="path">b</value>
+                                    </values>
+                                </data>
+                            </remediation>
+                        </remediations>
+                    </config>
+                </fixup>
+            </fixups>
+        </process>
+    </processes>
+</configuration>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+    <applications>
+        <application>
+            <id>App</id>
+            <executable>App.exe</executable>
+        </application>
+    </applications>
+    <processes>
+        <process>
+            <executable>.*</executable>
+            <fixups>
+                <fixup>
+                    <dll>WaitForDebuggerFixup.dll</dll>
+                    <config enabled="true"/>
+                </fixup>
+            </fixups>
+        </process>
+    </processes>
+</configuration>

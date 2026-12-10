@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+    <applications>
+        <application>
+            <id>App</id>
+            <executable>App.exe</executable>
+        </application>
+    </applications>
+    <processes>
+        <process>
+            <executable>.*</executable>
+            <fixups>
+                <fixup>
+                    <dll>FileRedirectionFixup.dll</dll>
+                    <config>
+                        <redirectedPaths>
+                            <packageRelative>
+                                <pathConfig>
+                                    <base>logs</base>
+                                    <patterns>
+                                        <pattern>.*</pattern>
+                                    </patterns>
+                                    <isreadonly>true</isreadonly>
+                                </pathConfig>
+                            </packageRelative>
+                        </redirectedPaths>
+                    </config>
+                </fixup>
+            </fixups>
+        </process>
+    </processes>
+</configuration>

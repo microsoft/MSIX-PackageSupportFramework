@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+    <applications>
+        <application>
+            <id>App</id>
+            <executable>App.exe</executable>
+            <startScript>
+                <scriptPath>Start.ps1</scriptPath>
+                <timeout>30s</timeout>
+            </startScript>
+        </application>
+    </applications>
+</configuration>

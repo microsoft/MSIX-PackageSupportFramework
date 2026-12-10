@@ -1,0 +1,1 @@
+RegLegacyFixups.dll: a <data> has the registry value 'path' more than once.

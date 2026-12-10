@@ -1,0 +1,48 @@
+{
+    "applications": [
+        { "id": "App", "executable": "App.exe" }
+    ],
+    "processes": [
+        {
+            "executable": ".*",
+            "fixups": [
+                {
+                    "dll": "DynamicLibraryFixup.dll",
+                    "config": {
+                        "forcePackageDllUse": true,
+                        "relativeDllPaths": [
+                            { "name": "Contoso.dll", "filepath": "VFS\\ProgramFilesX64\\Contoso\\Contoso.dll" },
+                            { "name": "Helper.dll", "filepath": "bin\\Helper.dll" }
+                        ]
+                    }
+                },
+                {
+                    "dll": "EnvVarFixup.dll",
+                    "config": {
+                        "envVars": [
+                            { "name": "Var1Name", "value": "SpecifiedValue1", "useregistry": "false" },
+                            { "name": "MyName.*", "value": "", "useregistry": "true" },
+                            { "name": "JAVA_HOME", "value": "%dependency_root_path%\\bin", "dependency": "java" }
+                        ]
+                    }
+                },
+                {
+                    "dll": "DYNAMICLIBRARYFIXUP32.DLL",
+                    "config": {
+                        "relativeDllPaths": [
+                            { "name": "Only.dll", "filepath": "Only.dll" }
+                        ]
+                    }
+                },
+                {
+                    "dll": "DynamicLibraryFixup64.dll",
+                    "config": {}
+                },
+                {
+                    "dll": "WaitForDebuggerFixup.dll",
+                    "config": { "enabled": false }
+                }
+            ]
+        }
+    ]
+}

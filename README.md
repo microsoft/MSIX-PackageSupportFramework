@@ -100,7 +100,11 @@ Because PSF uses json files for the configuration you will need to convert the x
 
 To convert an xml configuration to json please use msxsl.exe located in the xmlToJsonConverter folder to convert your xml configuration to json.  Here is an example command.
 
-`msxsl.exe [location of your xml file] -format.xsl -o config.json`
+`msxsl.exe [location of your xml file] Format.xsl -o config.json`
+
+Element values are copied into the json as they are, so backslashes must already be escaped in the xml (for example `<pattern>.*\\.txt</pattern>`). The xml for each fixup follows its json layout; see the samples in `xmlToJsonConverter\TestCases`. If you change `Format.xsl`, run `xmlToJsonConverter\Test-XmlToJson.ps1` to check the conversion of those samples and of the xml configs in `tests\scenarios`. Boolean elements accept `true`/`false` in any case and `1`/`0`; any other value stops the conversion with an error. The converter knows the config of FileRedirectionFixup, RegLegacyFixups, DynamicLibraryFixup, EnvVarFixup, TraceFixup and WaitForDebuggerFixup. A `<config>` for any other fixup, or anything in a fixup's config that the converter would leave out (a misspelled or repeated element, an attribute, or text where elements are expected), stops the conversion with an error. For other fixups, write config.json by hand.
+
+When the conversion stops with an error, msxsl.exe exits with a non-zero exit code but has already written part of the output file. Convert into a new file and only use it when the exit code is 0, so that an existing config.json isn't replaced with an incomplete one.
 
 ## Data/Telemetry
 Telemetry datapoint has been hooked to collect usage data and sends it to Microsoft to help improve our products and services. Read Microsoft's [privacy statement to learn more](https://privacy.microsoft.com/en-US/privacystatement). However, data will be collected only when the PSF binaries are used from [Nuget package](https://www.nuget.org/packages?q=packagesupportframework) 
