@@ -95,9 +95,13 @@ int wmain(int argc, const wchar_t** argv)
        result = ERROR_ASSERTION_FAILURE;
        if (!doesHelloExist) 
        {
-           // wait for 5sec and check if file exists
-           Sleep(5000);
-           doesHelloExist = DoesFileExist(localAppDataPath, L"Hello.txt");
+           // Poll for up to 30sec. The script sleeps 2sec after two PowerShell startups,
+           // which can take more than 5sec with 32-bit PowerShell.
+           for (int i = 0; i < 60 && !doesHelloExist; ++i)
+           {
+               Sleep(500);
+               doesHelloExist = DoesFileExist(localAppDataPath, L"Hello.txt");
+           }
            if (!doesHelloExist)
            {
                result = ERROR_FILE_NOT_FOUND;
