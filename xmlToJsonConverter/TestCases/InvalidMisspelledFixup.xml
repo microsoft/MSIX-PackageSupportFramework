@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+    <applications>
+        <application>
+            <id>App</id>
+            <executable>App.exe</executable>
+        </application>
+    </applications>
+    <processes>
+        <process>
+            <executable>.*</executable>
+            <fixups>
+                <Fixup>
+                    <dll>FileRedirectionFixup.dll</dll>
+                </Fixup>
+            </fixups>
+        </process>
+    </processes>
+</configuration>

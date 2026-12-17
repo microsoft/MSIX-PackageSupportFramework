@@ -7,4 +7,6 @@
       <workingDirectory>VFS\\ProgramFilesX64\\WorkingDirectoryTest\\</workingDirectory>
     </application>
   </applications>
+  <processes>
+  </processes>
 </configuration>

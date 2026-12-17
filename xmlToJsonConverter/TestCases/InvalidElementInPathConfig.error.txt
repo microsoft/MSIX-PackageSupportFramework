@@ -1,0 +1,1 @@
+FileRedirectionFixup.dll: Format.xsl doesn't convert <isreadonly> in <pathConfig>

@@ -1,0 +1,1 @@
+TraceFixup.dll: every <traceLevel> needs a level attribute

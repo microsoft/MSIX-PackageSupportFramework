@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+    <applications>
+        <application>
+            <id>Minimal</id>
+            <executable>App.exe</executable>
+        </application>
+        <application>
+            <id>Full</id>
+            <executable>VFS\\ProgramFilesX64\\App\\App.exe</executable>
+            <arguments>/silent</arguments>
+            <workingDirectory>VFS\\ProgramFilesX64\\App</workingDirectory>
+            <inPackageContext>True</inPackageContext>
+            <waitForDebugger>FALSE</waitForDebugger>
+            <stopOnScriptError> true </stopOnScriptError>
+            <scriptExecutionMode>-ExecutionPolicy ByPass</scriptExecutionMode>
+            <monitor>
+                <executable>PsfMonitor.exe</executable>
+                <arguments></arguments>
+                <asadmin>1</asadmin>
+                <wait>0</wait>
+            </monitor>
+            <startScript>
+                <scriptPath>Start.ps1</scriptPath>
+                <scriptArguments>-Mode Install</scriptArguments>
+                <runInVirtualEnvironment>true</runInVirtualEnvironment>
+                <runOnce>true</runOnce>
+                <showWindow>false</showWindow>
+                <waitForScriptToFinish>true</waitForScriptToFinish>
+                <timeout>30</timeout>
+            </startScript>
+            <endScript>
+                <scriptPath>End.ps1</scriptPath>
+                <runOnce>false</runOnce>
+                <showWindow>true</showWindow>
+                <waitForScriptToFinish></waitForScriptToFinish>
+                <timeout/>
+            </endScript>
+        </application>
+    </applications>
+    <enableReportError>false</enableReportError>
+</configuration>

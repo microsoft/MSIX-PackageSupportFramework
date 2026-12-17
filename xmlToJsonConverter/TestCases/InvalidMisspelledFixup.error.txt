@@ -1,0 +1,1 @@
+Format.xsl doesn't convert <Fixup> in <fixups>

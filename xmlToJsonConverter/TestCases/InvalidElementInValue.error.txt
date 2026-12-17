@@ -1,0 +1,1 @@
+FileRedirectionFixup.dll: <pattern> holds a value, so the <pattern> inside it would be merged into that value's text.

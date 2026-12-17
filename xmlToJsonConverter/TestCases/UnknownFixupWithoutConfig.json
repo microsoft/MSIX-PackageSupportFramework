@@ -1,0 +1,14 @@
+{
+    "applications": [
+        { "id": "App", "executable": "App.exe" }
+    ],
+    "processes": [
+        {
+            "executable": ".*",
+            "fixups": [
+                { "dll": "ElectronFixup.dll" },
+                { "dll": "MyCustomFixup.dll" }
+            ]
+        }
+    ]
+}
