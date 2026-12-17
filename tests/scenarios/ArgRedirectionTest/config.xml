@@ -2,11 +2,11 @@
 <configuration>
 	<applications>
 		<application>
-			<id>Fixed32</id>
+			<id>Fixed64</id>
 			<executable>ArgRedirectionTest.exe</executable>
 		</application>
 		<application>
-			<id>Fixed64</id>
+			<id>Fixed32</id>
 			<executable>ArgRedirectionTest.exe</executable>
 		</application>
 	</applications>

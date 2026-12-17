@@ -1,0 +1,39 @@
+{
+    "applications": [
+        {
+            "id": "Minimal",
+            "executable": "App.exe"
+        },
+        {
+            "id": "Full",
+            "executable": "VFS\\ProgramFilesX64\\App\\App.exe",
+            "arguments": "/silent",
+            "workingDirectory": "VFS\\ProgramFilesX64\\App",
+            "inPackageContext": true,
+            "waitForDebugger": false,
+            "stopOnScriptError": true,
+            "scriptExecutionMode": "-ExecutionPolicy ByPass",
+            "monitor": {
+                "executable": "PsfMonitor.exe",
+                "arguments": "",
+                "asadmin": true,
+                "wait": false
+            },
+            "startScript": {
+                "scriptPath": "Start.ps1",
+                "scriptArguments": "-Mode Install",
+                "runInVirtualEnvironment": true,
+                "runOnce": true,
+                "showWindow": false,
+                "waitForScriptToFinish": true,
+                "timeout": 30
+            },
+            "endScript": {
+                "scriptPath": "End.ps1",
+                "runOnce": false,
+                "showWindow": true
+            }
+        }
+    ],
+    "enableReportError": false
+}
